@@ -86,18 +86,17 @@ export const updateCourse = async (req, res) => {
 
 export const deleteCourse = async (req, res) => {
   const { courseId } = req.params;  
-  console.log("1");
+
 
   try {
     const course = await Course.findById(courseId);
-    console.log("2");
+   
 
     if (!course) {
       return res.status(404).json({ error: "Course not found" });
     }
 
     await Course.deleteOne({ _id: courseId });
-    console.log("3");
     res.status(200).json({ message: "Course deleted successfully" });
   } catch (error) {
     console.error("Error deleting course:", error);
@@ -131,3 +130,34 @@ export  const courseDetails = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
+
+///Purchase course
+import Purchase from "../models/purchase.model.js";
+export const buyCourse = async (req, res) => {
+  const { courseId } = req.params;
+  const userId = req.userId;
+
+  try {
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return res.status(404).json({ error: "Course not found" });
+    }
+    const existingPurchase=await Purchase.findOne({ userId, courseId });
+    if (existingPurchase) {
+      return res.status(400).json({ error: "Course already purchased" });
+    }
+
+const newPurchase = new Purchase({
+      userId,
+      courseId,
+    });
+    await newPurchase.save();
+    res.status(201).json({ message: "Course purchased successfully",newPurchase });
+  }
+  catch (error) {
+    console.error("Error buying course:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+
+}
